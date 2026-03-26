@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周杰伦《太阳之子》— 歌迷口碑排行榜</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --gold-dark: #8b6914;
+    --dark: #0a0806;
+    --dark-2: #14100a;
+    --dark-3: #1e1812;
+    --amber: #d4870a;
+    --cream: #f5ead0;
+    --muted: #8a7a5a;
+    --tier-s: #ff6b35;
+    --tier-a: #c9a84c;
+    --tier-b: #7ab3d0;
+    --tier-c: #8a7a5a;
+    --tier-d: #6b5a5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Atmospheric background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(201,168,76,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 100%, rgba(212,135,10,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse 30% 50% at 0% 50%, rgba(201,168,76,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Noise texture overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 72px 0 48px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.1s ease forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 8vw, 72px);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--cream);
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s ease forwards;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s ease forwards;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .meta-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .meta-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(201,168,76,0.2);
+    align-self: center;
+  }
+
+  /* Section header */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 56px 0 24px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .section-head h2 {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.4), transparent);
+  }
+
+  /* TIER BLOCK */
+  .tier-block {
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-radius: 6px 6px 0 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tier-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0.08;
+  }
+
+  .tier-badge {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tier-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tier-s .tier-header { color: var(--tier-s); border-left: 3px solid var(--tier-s); }
+  .tier-a .tier-header { color: var(--tier-a); border-left: 3px solid var(--tier-a); }
+  .tier-b .tier-header { color: var(--tier-b); border-left: 3px solid var(--tier-b); }
+  .tier-c .tier-header { color: var(--tier-c); border-left: 3px solid var(--tier-c); }
+  .tier-d .tier-header { color: var(--tier-d); border-left: 3px solid var(--tier-d); }
+
+  .tier-songs {
+    border: 1px solid rgba(255,255,255,0.06);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+  }
+
+  /* Song row */
+  .song-row {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    background: rgba(255,255,255,0.01);
+    transition: background 0.2s ease;
+    cursor: default;
+  }
+
+  .song-row:last-child { border-bottom: none; }
+
+  .song-row:hover {
+    background: rgba(201,168,76,0.04);
+  }
+
+  .song-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .song-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .song-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--cream);
+    transition: color 0.2s;
+  }
+
+  .song-row:hover .song-name { color: var(--gold-light); }
+
+  .song-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .tag.hot { background: rgba(201,168,76,0.12); color: var(--gold); }
+  .tag.dark { background: rgba(100,120,180,0.15); color: #9ab3d0; }
+  .tag.new { background: rgba(255,107,53,0.12); color: #ff9a7a; }
+  .tag.classic { background: rgba(120,200,120,0.1); color: #90c890; }
+
+  .song-verdict {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .tier-s .song-verdict { color: var(--tier-s); }
+  .tier-a .song-verdict { color: var(--tier-a); }
+  .tier-b .song-verdict { color: var(--tier-b); }
+  .tier-c .song-verdict { color: var(--muted); }
+  .tier-d .song-verdict { color: #8a6a6a; }
+
+  /* Quick verdict callout */
+  .callout {
+    background: linear-gradient(135deg, rgba(201,168,76,0.06), rgba(212,135,10,0.03));
+    border: 1px solid rgba(201,168,76,0.15);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin: 48px 0 0;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .callout-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .callout-body {
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(245,234,208,0.75);
+  }
+
+  .callout-body strong { color: var(--cream); }
+
+  /* Hot take grid */
+  .takes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .take-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 16px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+    transition: border-color 0.2s;
+  }
+
+  .take-card:hover { border-color: rgba(201,168,76,0.2); }
+
+  .take-song {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 6px;
+  }
+
+  .take-cmp {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+
+  .take-text {
+    font-size: 13px;
+    line-height: 1.65;
+    color: rgba(245,234,208,0.65);
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s ease forwards;
+    gap: 12px;
+  }
+
+  .footer-left {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .footer-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* Sun motif */
+  .sun-motif {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 24px;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.8s 0s ease forwards, slowSpin 40s linear infinite;
+  }
+
+  .sun-motif svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Staggered children */
+  .tier-block:nth-child(1) { animation-delay: 0.05s; }
+  .tier-block:nth-child(2) { animation-delay: 0.1s; }
+  .tier-block:nth-child(3) { animation-delay: 0.15s; }
+  .tier-block:nth-child(4) { animation-delay: 0.2s; }
+  .tier-block:nth-child(5) { animation-delay: 0.25s; }
+
+  .take-card:nth-child(1) { animation-delay: 0.05s; }
+  .take-card:nth-child(2) { animation-delay: 0.1s; }
+  .take-card:nth-child(3) { animation-delay: 0.15s; }
+  .take-card:nth-child(4) { animation-delay: 0.2s; }
+  .take-card:nth-child(5) { animation-delay: 0.25s; }
+  .take-card:nth-child(6) { animation-delay: 0.3s; }
+
+  .section-head:nth-of-type(2) { animation-delay: 0.2s; }
+  .section-head:nth-of-type(3) { animation-delay: 0.3s; }
+
+  .callout:nth-of-type(1) { animation-delay: 0.4s; }
+
+  @media (max-width: 560px) {
+    .song-row { grid-template-columns: 28px 1fr; }
+    .song-verdict { display: none; }
+    .hero-meta { gap: 18px; }
+    .meta-num { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="sun-motif">
+      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- outer rays -->
+        <g stroke="#c9a84c" stroke-width="1" opacity="0.4">
+          <line x1="60" y1="4" x2="60" y2="18"/>
+          <line x1="60" y1="102" x2="60" y2="116"/>
+          <line x1="4" y1="60" x2="18" y2="60"/>
+          <line x1="102" y1="60" x2="116" y2="60"/>
+          <line x1="18.7" y1="18.7" x2="28.7" y2="28.7"/>
+          <line x1="91.3" y1="91.3" x2="101.3" y2="101.3"/>
+          <line x1="101.3" y1="18.7" x2="91.3" y2="28.7"/>
+          <line x1="28.7" y1="91.3" x2="18.7" y2="101.3"/>
+          <!-- diagonals -->
+          <line x1="60" y1="4" x2="67" y2="16" opacity="0.25"/>
+          <line x1="60" y1="4" x2="53" y2="16" opacity="0.25"/>
+          <line x1="116" y1="60" x2="104" y2="67" opacity="0.25"/>
+          <line x1="116" y1="60" x2="104" y2="53" opacity="0.25"/>
+        </g>
+        <!-- ring -->
+        <circle cx="60" cy="60" r="26" stroke="#c9a84c" stroke-width="1" opacity="0.3"/>
+        <circle cx="60" cy="60" r="34" stroke="#c9a84c" stroke-width="0.5" stroke-dasharray="2 4" opacity="0.2"/>
+        <!-- core -->
+        <circle cx="60" cy="60" r="16" fill="rgba(201,168,76,0.08)" stroke="#c9a84c" stroke-width="1.5" opacity="0.6"/>
+        <text x="60" y="65" text-anchor="middle" font-family="Playfair Display, serif" font-size="14" font-style="italic" fill="#c9a84c" opacity="0.9">☀</text>
+      </svg>
+    </div>
+
+    <div class="hero-eyebrow">第16张专辑 · 2026年3月25日发行</div>
+    <h1 class="hero-title">周杰伦《<em>太阳之子</em>》<br>歌迷口碑排行榜</h1>
+    <p class="hero-subtitle">综合豆瓣、微博、B站歌迷评价 · 从夯到拉全面锐评</p>
+
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-num">13</span>
+        <span class="meta-label">首歌曲</span>
+      </div>
+      <div class="divider"></div>
+      <div class="meta-item">
+        <span class="meta-num">200万+</span>
+        <span class="meta-label">数字专辑销量</span>
+      </div>
+      <div class="divider"></div>
+      <div class="meta-item">
+        <span class="meta-num">2000万</span>
+        <span class="meta-label">MV制作费（人民币）</span>
+      </div>
+      <div class="divider"></div>
+      <div class="meta-item">
+        <span class="meta-num">3年8月</span>
+        <span class="meta-label">距上张专辑</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- TIER LIST -->
+  <div class="section-head">
+    <h2>歌曲 Tier 排名</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- S TIER -->
+  <div class="tier-block tier-s">
+    <div class="tier-header">
+      <span class="tier-badge">S</span>
+      <span class="tier-label">夯爆 · 本专神级</span>
+    </div>
+    <div class="tier-songs">
+      <div class="song-row">
+        <span class="song-num">01</span>
+        <div class="song-info">
+          <span class="song-name">淘金小镇</span>
+          <div class="song-tags">
+            <span class="tag hot">最大黑马</span>
+            <span class="tag">西部说唱</span>
+            <span class="tag">口哨旋律</span>
+          </div>
+        </div>
+        <span class="song-verdict">夯中之夯</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">02</span>
+        <div class="song-info">
+          <span class="song-name">西西里</span>
+          <div class="song-tags">
+            <span class="tag hot">本专巅峰</span>
+            <span class="tag dark">暗黑弦乐</span>
+            <span class="tag">悬疑说唱</span>
+          </div>
+        </div>
+        <span class="song-verdict">夜七2.0</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">03</span>
+        <div class="song-info">
+          <span class="song-name">那天下雨了</span>
+          <div class="song-tags">
+            <span class="tag hot">好评断层</span>
+            <span class="tag classic">晴天续篇</span>
+          </div>
+        </div>
+        <span class="song-verdict">最多人最爱</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- A TIER -->
+  <div class="tier-block tier-a">
+    <div class="tier-header">
+      <span class="tier-badge">A</span>
+      <span class="tier-label">顶级 · 周氏精品</span>
+    </div>
+    <div class="tier-songs">
+      <div class="song-row">
+        <span class="song-num">04</span>
+        <div class="song-info">
+          <span class="song-name">女儿殿下</span>
+          <div class="song-tags">
+            <span class="tag hot">全专最佳候选</span>
+            <span class="tag">Funk × Jazz</span>
+            <span class="tag new">女儿声采样</span>
+          </div>
+        </div>
+        <span class="song-verdict">奶爸神曲</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">05</span>
+        <div class="song-info">
+          <span class="song-name">圣徒</span>
+          <div class="song-tags">
+            <span class="tag dark">硬核说唱</span>
+            <span class="tag">黄俊郎填词</span>
+          </div>
+        </div>
+        <span class="song-verdict">暗黑名场面</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">06</span>
+        <div class="song-info">
+          <span class="song-name">七月的极光</span>
+          <div class="song-tags">
+            <span class="tag">极洗脑</span>
+            <span class="tag">Aurora in July</span>
+          </div>
+        </div>
+        <span class="song-verdict">停不下来</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">07</span>
+        <div class="song-info">
+          <span class="song-name">乡间的路</span>
+          <div class="song-tags">
+            <span class="tag classic">稻香续脉</span>
+            <span class="tag">乡间摇滚</span>
+          </div>
+        </div>
+        <span class="song-verdict">暖心入耳</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- B TIER -->
+  <div class="tier-block tier-b">
+    <div class="tier-header">
+      <span class="tier-badge">B</span>
+      <span class="tier-label">人上人 · 中上水准</span>
+    </div>
+    <div class="tier-songs">
+      <div class="song-row">
+        <span class="song-num">08</span>
+        <div class="song-info">
+          <span class="song-name">湘女多情</span>
+          <div class="song-tags">
+            <span class="tag">中国风</span>
+            <span class="tag">方文山填词</span>
+          </div>
+        </div>
+        <span class="song-verdict">意外惊喜</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">09</span>
+        <div class="song-info">
+          <span class="song-name">爱琴海</span>
+          <div class="song-tags">
+            <span class="tag">刘畊宏填词</span>
+            <span class="tag">情歌</span>
+          </div>
+        </div>
+        <span class="song-verdict">流畅入耳</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">10</span>
+        <div class="song-info">
+          <span class="song-name">谁稀罕</span>
+          <div class="song-tags">
+            <span class="tag">周杰伦自词</span>
+            <span class="tag classic">不爱我续集</span>
+          </div>
+        </div>
+        <span class="song-verdict">情绪够了</span>
+      </div>
+      <div class="song-row">
+        <span class="song-num">11</span>
+        <div class="song-info">
+          <span class="song-name">I DO</span>
+          <div class="song-tags">
+            <span class="tag">方文山填词</span>
+            <span class="tag">浪漫情歌</span>
+          </div>
+        </div>
+        <span class="song-verdict">标准好歌</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- C TIER -->
+  <div class="tier-block tier-c">
+    <div class="tier-header">
+      <span class="tier-badge">C</span>
+      <span class="tier-label">NPC · 平淡无奇</span>
+    </div>
+    <div class="tier-songs">
+      <div class="song-row">
+        <span class="song-num">12</span>
+        <div class="song-info">
+          <span class="song-name">圣诞星</span>
+          <div class="song-tags">
+            <span class="tag">2023年旧单曲</span>
+            <span class="tag">杨瑞代合唱</span>
+          </div>
+        </div>
+        <span class="song-verdict">加赠老歌</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- D TIER -->
+  <div class="tier-block tier-d">
+    <div class="tier-header">
+      <span class="tier-badge">D</span>
+      <span class="tier-label">拉完了 · 争议之作</span>
+    </div>
+    <div class="tier-songs">
+      <div class="song-row">
+        <span class="song-num">13</span>
+        <div class="song-info">
+          <span class="song-name">太阳之子（主打）</span>
+          <div class="song-tags">
+            <span class="tag new">争议最大</span>
+            <span class="tag">方文山填词</span>
+            <span class="tag">2000万MV</span>
+          </div>
+        </div>
+        <span class="song-verdict">歌不配MV</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALLOUT -->
+  <div class="callout" style="animation-delay:0.5s">
+    <div class="callout-title">🔥 歌迷最强共识</div>
+    <div class="callout-body">
+      <strong>《淘金小镇》《西西里》《那天下雨了》</strong>稳居第一梯队，口碑几乎无争议。
+      最大反转：耗资逾<strong>2000万人民币</strong>、携手《阿凡达》特效团队 Wētā Workshop 打造的同名主打歌 MV，
+      歌曲本身却被歌迷评为「全专最平淡」，引发「MV与歌曲割裂」热议。
+      整体口碑：<strong>好过上张《最伟大的作品》</strong>，被称为《跨时代》后最有诚意的专辑。
+    </div>
+  </div>
+
+  <!-- HOT TAKES -->
+  <div class="section-head" style="animation-delay:0.3s">
+    <h2>歌迷锐评精选</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="takes-grid">
+    <div class="take-card">
+      <div class="take-song">🏆 淘金小镇</div>
+      <div class="take-cmp">Best Track</div>
+      <div class="take-text">西部荒野叙事风，口哨旋律「只需1秒入耳」，多个平台排名稳居全专首位，是这张专辑当之无愧的最大惊喜。</div>
+    </div>
+    <div class="take-card">
+      <div class="take-song">🌒 西西里</div>
+      <div class="take-cmp">《夜的第七章》2.0</div>
+      <div class="take-text">暗黑弦乐搭配悬疑说唱，承接意大利风情路线，比原版更写意旷达，艺术完成度被封「本专巅峰」。</div>
+    </div>
+    <div class="take-card">
+      <div class="take-song">🌧 那天下雨了</div>
+      <div class="take-cmp">《晴天》精神续篇</div>
+      <div class="take-text">钢琴前奏唤起青春记忆，标准周氏流行旋律，大量歌迷表示「这就是我最想听到的周杰伦」。</div>
+    </div>
+    <div class="take-card">
+      <div class="take-song">👧 女儿殿下</div>
+      <div class="take-cmp">「奶爸版印第安老斑鸠」</div>
+      <div class="take-text">Funk × Jazz × 布鲁斯融合，女儿声音采样超可爱，钢琴solo惊艳转场，被多位乐评选为全专最佳。</div>
+    </div>
+    <div class="take-card">
+      <div class="take-song">☀ 太阳之子（主打）</div>
+      <div class="take-cmp">最强反差争议</div>
+      <div class="take-text">2000万MV视觉震撼，但歌曲副歌旋律被批「记忆点苍白」，歌词风格与MV质感形成极大反差。</div>
+    </div>
+    <div class="take-card">
+      <div class="take-song">🎺 圣徒</div>
+      <div class="take-cmp">暗黑系必听</div>
+      <div class="take-text">黄俊郎填词的硬核说唱，「我的脚步根本从未后退」，态度满满，点燃暗黑系歌迷热情，混音层次上佳。</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-left">数据来源：豆瓣 / 微博 / 新浪 / B站歌迷评价 · 2026年3月25日</div>
+    <div class="footer-right">周杰伦第16张专辑《太阳之子》</div>
+  </footer>
+
+</div>
+</body>
+</html>
